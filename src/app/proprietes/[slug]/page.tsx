@@ -1,44 +1,47 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { properties } from "@/data/properties";
+import { prisma } from "@/lib/db";
+import { dbPropertyToPublic } from "@/lib/propertyAdapter";
 import PropertyDetailClient from "./PropertyDetailClient";
 
 interface Props {
   params: Promise<{ slug: string }>;
 }
 
-export async function generateStaticParams() {
-  return properties.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const property = properties.find((p) => p.slug === slug);
-  if (!property) return {};
-
+  const dbProp = await prisma.property.findUnique({ where: { slug } });
+  if (!dbProp) return {};
+  let firstImage = "";
+  try { firstImage = JSON.parse(dbProp.images)[0] ?? ""; } catch { /* noop */ }
   return {
-    title: property.title.fr,
-    description: property.description.fr.slice(0, 160),
+    title: dbProp.titleFr,
+    description: dbProp.descriptionFr.slice(0, 160),
     openGraph: {
-      title: property.title.fr,
-      description: property.description.fr.slice(0, 160),
-      images: [{ url: property.images[0] }],
+      title: dbProp.titleFr,
+      description: dbProp.descriptionFr.slice(0, 160),
+      images: firstImage ? [{ url: firstImage }] : [],
     },
   };
 }
 
 export default async function PropertyDetailPage({ params }: Props) {
   const { slug } = await params;
-  const property = properties.find((p) => p.slug === slug);
-  if (!property) notFound();
+  const dbProp = await prisma.property.findUnique({ where: { slug } });
+  if (!dbProp) notFound();
 
-  const related = properties
-    .filter(
-      (p) =>
-        p.id !== property.id &&
-        (p.neighborhood === property.neighborhood || p.type === property.type)
-    )
-    .slice(0, 3);
+  const property = dbPropertyToPublic(dbProp);
+
+  const dbRelated = await prisma.property.findMany({
+    where: {
+      id: { not: dbProp.id },
+      OR: [{ neighborhood: dbProp.neighborhood }, { type: dbProp.type }],
+    },
+    take: 3,
+  });
+  const related = dbRelated.map(dbPropertyToPublic);
 
   return <PropertyDetailClient property={property} related={related} />;
 }

@@ -5,13 +5,12 @@ import Image from "next/image";
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { useLang } from "@/context/LanguageContext";
-import { properties } from "@/data/properties";
+import type { Property } from "@/data/properties";
 import { formatXOFMonthly } from "@/lib/constants";
 import { ArrowUpRight, BedDouble, Maximize2 } from "lucide-react";
 
-const featured = properties.slice(0, 4);
-
-export default function FeaturedProperties() {
+export default function FeaturedProperties({ properties }: { properties: Property[] }) {
+  const featured = properties.slice(0, 4);
   const { t } = useLang();
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -126,7 +125,7 @@ function FeaturedCard({
   property,
   large,
 }: {
-  property: (typeof properties)[number];
+  property: Property;
   large: boolean;
 }) {
   const { t } = useLang();

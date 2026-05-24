@@ -4,34 +4,17 @@ import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
 import { useLang } from "@/context/LanguageContext";
 
-const testimonials = [
-  {
-    quote: {
-      fr: "DaKar Rentals a trouvé notre villa aux Almadies en moins d'une semaine. Une équipe qui comprend vraiment ce que signifie vivre à Dakar.",
-      en: "DaKar Rentals found our Almadies villa in less than a week. A team that truly understands what it means to live in Dakar.",
-    },
-    author: "Sophie M.",
-    role: { fr: "Expatriée française, Almadies", en: "French expat, Almadies" },
-  },
-  {
-    quote: {
-      fr: "L'appartement qu'ils nous ont proposé à Mermoz correspondait exactement à ce que nous cherchions — et à un prix en dessous de notre budget.",
-      en: "The apartment they found us in Mermoz matched exactly what we were looking for — and under budget.",
-    },
-    author: "Kofi A.",
-    role: { fr: "Diplomate, Mermoz", en: "Diplomat, Mermoz" },
-  },
-  {
-    quote: {
-      fr: "Un niveau de service qu'on ne s'attendait pas à trouver à Dakar. Réactifs, honnêtes, et avec un vrai sens du détail.",
-      en: "A level of service we didn't expect to find in Dakar. Responsive, honest, and with a genuine eye for detail.",
-    },
-    author: "Aïssatou N.",
-    role: { fr: "Entrepreneuse, Point E", en: "Entrepreneur, Point E" },
-  },
-];
+type TestimonialData = {
+  id: string;
+  quoteFr: string;
+  quoteEn: string;
+  author: string;
+  roleFr: string;
+  roleEn: string;
+  order: number;
+};
 
-export default function Testimonials() {
+export default function Testimonials({ testimonials }: { testimonials: TestimonialData[] }) {
   const { t } = useLang();
   const ref = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -81,7 +64,7 @@ export default function Testimonials() {
           <div className="space-y-20">
             {testimonials.map((item, i) => (
               <motion.div
-                key={i}
+                key={item.id}
                 className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
                 initial={{ opacity: 0, y: 40 }}
                 animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -118,7 +101,7 @@ export default function Testimonials() {
                         marginBottom: "1.5rem",
                       }}
                     >
-                      &ldquo;{t(item.quote.fr, item.quote.en)}&rdquo;
+                      &ldquo;{t(item.quoteFr, item.quoteEn)}&rdquo;
                     </p>
                     <footer>
                       <p
@@ -141,7 +124,7 @@ export default function Testimonials() {
                           marginTop: "0.25rem",
                         }}
                       >
-                        {t(item.role.fr, item.role.en)}
+                        {t(item.roleFr, item.roleEn)}
                       </p>
                     </footer>
                   </blockquote>

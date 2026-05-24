@@ -5,11 +5,11 @@ import { useSearchParams } from "next/navigation";
 import PropertyCard from "@/components/PropertyCard";
 import PropertyFilters from "@/components/PropertyFilters";
 import PropertyMap from "@/components/PropertyMap";
-import { properties } from "@/data/properties";
+import type { Property } from "@/data/properties";
 import { useLang } from "@/context/LanguageContext";
 import { motion } from "framer-motion";
 
-function PropertiesInner() {
+function PropertiesInner({ properties }: { properties: Property[] }) {
   const { t } = useLang();
   const searchParams = useSearchParams();
   const [view, setView] = useState<"grid" | "map">("grid");
@@ -159,11 +159,11 @@ function EmptyState() {
   );
 }
 
-export default function PropertiesClient() {
+export default function PropertiesClient({ properties }: { properties: Property[] }) {
   return (
     <div className="pt-20">
       <Suspense fallback={<div className="shimmer h-16 w-full" />}>
-        <PropertiesInner />
+        <PropertiesInner properties={properties} />
       </Suspense>
     </div>
   );
