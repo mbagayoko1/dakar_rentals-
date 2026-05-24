@@ -184,24 +184,22 @@ export default function HomeHero() {
           style={{ height: "clamp(400px, 65vh, 700px)" }}
         >
           <div className="relative h-full overflow-hidden" style={{ borderRadius: "2px" }}>
-            <Image
-              src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1200&q=80"
-              alt="Villa d'exception aux Almadies, Dakar"
-              fill
-              sizes="(max-width: 1024px) 100vw, 45vw"
-              className="object-cover"
-              priority
-              style={{ objectPosition: "center top" }}
-            />
-            {/* Ken Burns zoom */}
+            {/* Ken Burns: scale the image wrapper, clip overflow above */}
             <motion.div
               className="absolute inset-0"
-              style={{
-                backgroundImage: "inherit",
-              }}
-              animate={{ scale: 1.06 }}
-              transition={{ duration: 12, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
-            />
+              animate={{ scale: 1.07 }}
+              transition={{ duration: 14, ease: "linear", repeat: Infinity, repeatType: "reverse" }}
+            >
+              <Image
+                src="https://images.unsplash.com/photo-1613977257363-707ba9348227?w=1200&q=80"
+                alt="Villa d'exception aux Almadies, Dakar"
+                fill
+                sizes="(max-width: 1024px) 100vw, 45vw"
+                className="object-cover"
+                priority
+                style={{ objectPosition: "center top" }}
+              />
+            </motion.div>
 
             {/* Info card overlay */}
             <motion.div
