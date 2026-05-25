@@ -4,26 +4,32 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
-import { properties, neighborhoodData } from "@/data/properties";
+import type { Property } from "@/data/properties";
 import PropertyCard from "@/components/PropertyCard";
 import RevealText from "@/components/RevealText";
 import { useLang } from "@/context/LanguageContext";
 
+type Neighborhood = {
+  slug: string;
+  nameFr: string;
+  nameEn: string;
+  descriptionFr: string;
+  descriptionEn: string;
+  image: string;
+};
+
 interface Props {
-  name: string;
+  neighborhood: Neighborhood;
+  listings: Property[];
 }
 
-export default function QuartierDetailClient({ name }: Props) {
+export default function QuartierDetailClient({ neighborhood, listings }: Props) {
   const { t } = useLang();
-
-  const data = neighborhoodData[name as keyof typeof neighborhoodData];
-  const listings = properties.filter((p) => p.neighborhood === name);
+  const name = t(neighborhood.nameFr, neighborhood.nameEn);
+  const description = t(neighborhood.descriptionFr, neighborhood.descriptionEn);
 
   return (
-    <div
-      className="pt-32 pb-40"
-      style={{ backgroundColor: "var(--color-ivory)" }}
-    >
+    <div className="pt-32 pb-40" style={{ backgroundColor: "var(--color-ivory)" }}>
       <div className="container-site">
         {/* Back */}
         <motion.div
@@ -35,10 +41,7 @@ export default function QuartierDetailClient({ name }: Props) {
           <Link
             href="/quartiers"
             className="inline-flex items-center gap-2 text-sm transition-opacity hover:opacity-60"
-            style={{
-              fontFamily: "var(--font-inter)",
-              color: "var(--color-brown-warm)",
-            }}
+            style={{ fontFamily: "var(--font-inter)", color: "var(--color-brown-warm)" }}
           >
             <ArrowLeft size={14} />
             {t("Tous les quartiers", "All neighborhoods")}
@@ -58,8 +61,8 @@ export default function QuartierDetailClient({ name }: Props) {
                 marginBottom: "1rem",
               }}
             >
-              {t("Quartier", "Neighborhood")} ·{" "}
-              {listings.length} {t("bien", "listing")}
+              {t("Quartier", "Neighborhood")} · {listings.length}{" "}
+              {t("bien", "listing")}
               {listings.length !== 1 ? "s" : ""}
             </p>
             <RevealText
@@ -75,7 +78,7 @@ export default function QuartierDetailClient({ name }: Props) {
             >
               {name}
             </RevealText>
-            {data && (
+            {description && (
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -87,12 +90,12 @@ export default function QuartierDetailClient({ name }: Props) {
                   fontSize: "1.0625rem",
                 }}
               >
-                {t(data.description.fr, data.description.en)}
+                {description}
               </motion.p>
             )}
           </div>
 
-          {data && (
+          {neighborhood.image && (
             <motion.div
               className="relative"
               style={{ height: 420 }}
@@ -101,13 +104,14 @@ export default function QuartierDetailClient({ name }: Props) {
               transition={{ duration: 1, ease: [0.65, 0.05, 0.36, 1], delay: 0.2 }}
             >
               <Image
-                src={data.image}
+                src={neighborhood.image}
                 alt={name}
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
                 style={{ borderRadius: "2px" }}
                 priority
+                unoptimized={neighborhood.image.startsWith("/uploads/")}
               />
             </motion.div>
           )}
@@ -116,10 +120,7 @@ export default function QuartierDetailClient({ name }: Props) {
         {/* Listings */}
         {listings.length > 0 ? (
           <>
-            <div
-              className="border-t pt-16 mb-12"
-              style={{ borderColor: "var(--color-bone)" }}
-            >
+            <div className="border-t pt-16 mb-12" style={{ borderColor: "var(--color-bone)" }}>
               <h2
                 style={{
                   fontFamily: "var(--font-fraunces)",
@@ -129,7 +130,10 @@ export default function QuartierDetailClient({ name }: Props) {
                   color: "var(--color-blue-ink)",
                 }}
               >
-                {t(`Biens disponibles à ${name}`, `Available listings in ${name}`)}
+                {t(
+                  `Biens disponibles à ${neighborhood.nameFr}`,
+                  `Available listings in ${neighborhood.nameEn}`
+                )}
               </h2>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -139,10 +143,7 @@ export default function QuartierDetailClient({ name }: Props) {
             </div>
           </>
         ) : (
-          <div
-            className="border-t pt-16 text-center"
-            style={{ borderColor: "var(--color-bone)" }}
-          >
+          <div className="border-t pt-16 text-center" style={{ borderColor: "var(--color-bone)" }}>
             <p
               style={{
                 fontFamily: "var(--font-fraunces)",
@@ -159,10 +160,7 @@ export default function QuartierDetailClient({ name }: Props) {
             <Link
               href="/proprietes"
               className="mt-6 inline-block text-sm transition-opacity hover:opacity-60"
-              style={{
-                fontFamily: "var(--font-inter)",
-                color: "var(--color-blue-ink)",
-              }}
+              style={{ fontFamily: "var(--font-inter)", color: "var(--color-blue-ink)" }}
             >
               {t("Voir tous les biens →", "See all listings →")}
             </Link>

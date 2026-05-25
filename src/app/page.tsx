@@ -16,18 +16,44 @@ export const metadata: Metadata = {
     "L'agence de référence pour la location de prestige à Dakar. Villas, appartements et studios d'exception à Almadies, Mermoz, Plateau et sur la Petite Côte.",
 };
 
+type NeighborhoodRaw = {
+  slug: string;
+  nameFr: string;
+  nameEn: string;
+  descriptionFr: string;
+  descriptionEn: string;
+  image: string;
+};
+
+function parseNeighborhoods(raw: string): NeighborhoodRaw[] {
+  try { return JSON.parse(raw) ?? []; } catch { return []; }
+}
+
 export default async function HomePage() {
-  const [dbProperties, testimonials] = await Promise.all([
+  const [dbProperties, testimonials, quartiersRow, propertyCounts] = await Promise.all([
     prisma.property.findMany({ where: { available: true }, orderBy: { createdAt: "desc" }, take: 8 }),
     prisma.testimonial.findMany({ orderBy: { order: "asc" } }),
+    prisma.pageContent.findUnique({ where: { key: "quartiers.neighborhoods" } }),
+    prisma.property.groupBy({ by: ["neighborhood"], _count: { id: true } }),
   ]);
+
   const properties = dbProperties.map(dbPropertyToPublic);
+
+  const countMap: Record<string, number> = {};
+  for (const row of propertyCounts) {
+    if (row.neighborhood) countMap[row.neighborhood] = row._count.id;
+  }
+
+  const neighborhoods = parseNeighborhoods(quartiersRow?.valueFr ?? "[]").map((n) => ({
+    ...n,
+    count: countMap[n.nameFr] ?? countMap[n.nameEn] ?? 0,
+  }));
 
   return (
     <>
       <HomeHero />
       <FeaturedProperties properties={properties} />
-      <NeighborhoodShowcase />
+      <NeighborhoodShowcase neighborhoods={neighborhoods} />
       <NumbersStrip />
       <EditorialSection />
       <Testimonials testimonials={testimonials} />
