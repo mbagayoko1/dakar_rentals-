@@ -2,19 +2,31 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { LayoutDashboard, Building2, FileText, Users, LogOut, ExternalLink } from "lucide-react";
+import { useState } from "react";
+import {
+  LayoutDashboard, Building2, FileText, Users, LogOut,
+  ExternalLink, Layout, ChevronDown, Home, MapPin, Info, Phone,
+} from "lucide-react";
 import type { AdminPayload } from "@/lib/auth";
+
+const pages = [
+  { href: "/admin/pages/proprietes", label: "Propriétés", icon: Home },
+  { href: "/admin/pages/quartiers",  label: "Quartiers",  icon: MapPin },
+  { href: "/admin/pages/about",      label: "À propos",   icon: Info },
+  { href: "/admin/pages/contact",    label: "Contact",    icon: Phone },
+];
 
 const nav = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/properties", label: "Properties", icon: Building2 },
-  { href: "/admin/content", label: "Page Content", icon: FileText },
+  { href: "/admin/content", label: "Home Content", icon: FileText },
   { href: "/admin/profile", label: "Profile", icon: Users },
 ];
 
 export default function AdminSidebar({ user }: { user: AdminPayload }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [pagesOpen, setPagesOpen] = useState(pathname.startsWith("/admin/pages"));
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -34,7 +46,7 @@ export default function AdminSidebar({ user }: { user: AdminPayload }) {
         <p className="text-white/40 text-xs mt-1">Content Management</p>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1">
+      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
         {nav.map((item) => {
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
           const Icon = item.icon;
@@ -53,6 +65,43 @@ export default function AdminSidebar({ user }: { user: AdminPayload }) {
             </Link>
           );
         })}
+
+        {/* Pages section */}
+        <button
+          onClick={() => setPagesOpen((o) => !o)}
+          className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm transition-colors ${
+            pathname.startsWith("/admin/pages")
+              ? "text-white"
+              : "text-white/60 hover:text-white hover:bg-white/10"
+          }`}
+        >
+          <Layout className="w-4 h-4 flex-shrink-0" />
+          <span className="flex-1 text-left">Pages</span>
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${pagesOpen ? "rotate-180" : ""}`} />
+        </button>
+
+        {pagesOpen && (
+          <div className="ml-4 space-y-0.5 border-l border-white/10 pl-3">
+            {pages.map((p) => {
+              const active = pathname === p.href;
+              const Icon = p.icon;
+              return (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs transition-colors ${
+                    active
+                      ? "bg-[#c9a84c] text-[#0a1e3f] font-semibold"
+                      : "text-white/50 hover:text-white hover:bg-white/10"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5 flex-shrink-0" />
+                  {p.label}
+                </Link>
+              );
+            })}
+          </div>
+        )}
       </nav>
 
       <div className="p-4 border-t border-white/10">

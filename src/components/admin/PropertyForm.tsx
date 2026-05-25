@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import ImageUploader from "./ImageUploader";
 
 type PropertyData = {
   id?: string;
@@ -28,6 +29,16 @@ type PropertyData = {
   reference?: string;
 };
 
+function parseImages(raw?: string): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function PropertyForm({ initial }: { initial?: PropertyData }) {
   const router = useRouter();
   const isEdit = !!initial?.id;
@@ -48,14 +59,16 @@ export default function PropertyForm({ initial }: { initial?: PropertyData }) {
     pool: initial?.pool ?? false,
     descriptionFr: initial?.descriptionFr ?? "",
     descriptionEn: initial?.descriptionEn ?? "",
-    amenities: typeof initial?.amenities === "string" ? JSON.parse(initial.amenities ?? "[]").join(", ") : "",
-    images: typeof initial?.images === "string" ? JSON.parse(initial.images ?? "[]").join("\n") : "",
+    amenities: typeof initial?.amenities === "string"
+      ? JSON.parse(initial.amenities ?? "[]").join(", ")
+      : "",
     lat: String(initial?.lat ?? ""),
     lng: String(initial?.lng ?? ""),
     available: initial?.available ?? true,
     reference: initial?.reference ?? "",
   });
 
+  const [images, setImages] = useState<string[]>(parseImages(initial?.images));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
@@ -69,7 +82,6 @@ export default function PropertyForm({ initial }: { initial?: PropertyData }) {
     setSaving(true);
 
     const amenitiesArr = form.amenities.split(",").map((s: string) => s.trim()).filter(Boolean);
-    const imagesArr = form.images.split("\n").map((s: string) => s.trim()).filter(Boolean);
 
     const body = {
       ...form,
@@ -80,7 +92,7 @@ export default function PropertyForm({ initial }: { initial?: PropertyData }) {
       lat: Number(form.lat),
       lng: Number(form.lng),
       amenities: JSON.stringify(amenitiesArr),
-      images: JSON.stringify(imagesArr),
+      images: JSON.stringify(images),
     };
 
     try {
@@ -206,14 +218,19 @@ export default function PropertyForm({ initial }: { initial?: PropertyData }) {
 
       <section className="bg-white rounded-xl border border-gray-100 p-6">
         <h2 className="font-semibold text-[#0a1e3f] mb-5">Media & Amenities</h2>
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div>
             <label className={labelCls}>Amenities (comma-separated)</label>
-            <input value={form.amenities} onChange={(e) => set("amenities", e.target.value)} className={inputCls} placeholder="Piscine, Parking, Sécurité 24h/24, Climatisation" />
+            <input
+              value={form.amenities}
+              onChange={(e) => set("amenities", e.target.value)}
+              className={inputCls}
+              placeholder="Piscine, Parking, Sécurité 24h/24, Climatisation"
+            />
           </div>
           <div>
-            <label className={labelCls}>Image URLs (one per line)</label>
-            <textarea value={form.images} onChange={(e) => set("images", e.target.value)} rows={4} className={inputCls} placeholder="https://images.unsplash.com/…" />
+            <label className={labelCls}>Photos</label>
+            <ImageUploader images={images} onChange={setImages} />
           </div>
         </div>
       </section>
