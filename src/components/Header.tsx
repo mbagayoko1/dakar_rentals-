@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Menu, X, User } from "lucide-react";
+import { Heart, Menu, X, User, ShieldCheck } from "lucide-react";
 import LanguageToggle from "./LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { useFavorites } from "@/context/FavoritesContext";
@@ -128,6 +128,23 @@ export default function Header() {
               </Link>
 
               <Link
+                href="/admin/login"
+                className="hidden lg:flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-300 hover:opacity-80"
+                style={{
+                  backgroundColor: "var(--color-brown-warm)",
+                  color: "var(--color-ivory)",
+                  fontFamily: "var(--font-inter)",
+                  fontWeight: 500,
+                  fontSize: "0.8125rem",
+                  borderRadius: "2px",
+                  letterSpacing: "0.02em",
+                }}
+              >
+                <ShieldCheck size={13} />
+                {t("Admin", "Admin")}
+              </Link>
+
+              <Link
                 href="/proprietes"
                 className="hidden lg:flex items-center px-5 py-2.5 text-sm transition-all duration-300 hover:opacity-80"
                 style={{
@@ -228,6 +245,15 @@ export default function Header() {
                 >
                   <User size={14} />
                   {t("Mon Espace locataire", "My Tenant Space")}
+                </Link>
+                <Link
+                  href="/admin/login"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 text-sm"
+                  style={{ color: "var(--color-brown-warm)", fontFamily: "var(--font-inter)", fontWeight: 500 }}
+                >
+                  <ShieldCheck size={14} />
+                  {t("Administration", "Administration")}
                 </Link>
                 <Link
                   href="/contact"
