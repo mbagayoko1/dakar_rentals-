@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
@@ -88,8 +89,14 @@ export default async function AdminPaymentsPage() {
                     {new Date(p.createdAt).toLocaleDateString("fr-SN")}
                   </td>
                   <td className="px-6 py-3 text-center">
-                    {p.invoiceNumber ? (
-                      <span className="text-xs text-gray-500 font-mono">{p.invoiceNumber}</span>
+                    {p.status === "confirmed" ? (
+                      <Link
+                        href={`/admin/invoices/${p.id}`}
+                        target="_blank"
+                        className="text-xs text-[#0a1e3f] hover:underline font-mono"
+                      >
+                        {p.invoiceNumber ?? "Voir facture"}
+                      </Link>
                     ) : (
                       <span className="text-gray-200">—</span>
                     )}

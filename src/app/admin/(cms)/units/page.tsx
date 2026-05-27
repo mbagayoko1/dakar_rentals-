@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
 import UnitMatrix from "@/components/admin/UnitMatrix";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -43,13 +45,21 @@ export default async function AdminUnitsPage() {
 
   return (
     <div>
-      <div className="mb-8">
-        <h1 className="font-[family-name:var(--font-fraunces)] text-3xl text-[#0a1e3f]">
-          Unités — Matrice d&apos;occupation
-        </h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Suivi en temps réel de toutes les unités par statut, locataire et loyer.
-        </p>
+      <div className="flex items-start justify-between mb-8">
+        <div>
+          <h1 className="font-[family-name:var(--font-fraunces)] text-3xl text-[#0a1e3f]">
+            Unités — Matrice d&apos;occupation
+          </h1>
+          <p className="text-gray-500 text-sm mt-1">
+            Suivi en temps réel de toutes les unités par statut, locataire et loyer.
+          </p>
+        </div>
+        <Link
+          href="/admin/units/new"
+          className="flex items-center gap-2 bg-[#0a1e3f] text-white px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-[#0a1e3f]/80 transition-colors"
+        >
+          <Plus className="w-4 h-4" /> Nouvelle unité
+        </Link>
       </div>
       <UnitMatrix properties={enriched} />
     </div>
