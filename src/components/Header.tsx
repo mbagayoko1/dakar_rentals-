@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Heart, Menu, X } from "lucide-react";
+import { Heart, Menu, X, User } from "lucide-react";
 import LanguageToggle from "./LanguageToggle";
 import { useLang } from "@/context/LanguageContext";
 import { useFavorites } from "@/context/FavoritesContext";
@@ -111,6 +111,23 @@ export default function Header() {
               </Link>
 
               <Link
+                href="/espace-locataire"
+                className="hidden lg:flex items-center gap-2 px-4 py-2.5 text-sm transition-all duration-300 hover:opacity-80 border"
+                style={{
+                  border: "1px solid var(--color-blue-ink)",
+                  color: "var(--color-blue-ink)",
+                  fontFamily: "var(--font-inter)",
+                  fontWeight: 500,
+                  fontSize: "0.8125rem",
+                  borderRadius: "2px",
+                  letterSpacing: "0.02em",
+                }}
+              >
+                <User size={13} />
+                {t("Mon Espace", "My Space")}
+              </Link>
+
+              <Link
                 href="/proprietes"
                 className="hidden lg:flex items-center px-5 py-2.5 text-sm transition-all duration-300 hover:opacity-80"
                 style={{
@@ -202,14 +219,25 @@ export default function Header() {
 
             <div className="container-site pb-12 flex items-center justify-between">
               <LanguageToggle />
-              <Link
-                href="/contact"
-                onClick={() => setMenuOpen(false)}
-                className="text-sm"
-                style={{ color: "var(--color-brown-warm)" }}
-              >
-                {t("Prendre rendez-vous →", "Book a visit →")}
-              </Link>
+              <div className="flex flex-col items-end gap-3">
+                <Link
+                  href="/espace-locataire"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center gap-2 text-sm"
+                  style={{ color: "var(--color-blue-ink)", fontFamily: "var(--font-inter)", fontWeight: 500 }}
+                >
+                  <User size={14} />
+                  {t("Mon Espace locataire", "My Tenant Space")}
+                </Link>
+                <Link
+                  href="/contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="text-sm"
+                  style={{ color: "var(--color-brown-warm)" }}
+                >
+                  {t("Prendre rendez-vous →", "Book a visit →")}
+                </Link>
+              </div>
             </div>
           </motion.div>
         )}

@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/quartiers", fr: "Quartiers", en: "Neighborhoods" },
   { href: "/a-propos", fr: "À propos", en: "About" },
   { href: "/contact", fr: "Contact", en: "Contact" },
+  { href: "/espace-locataire", fr: "Espace locataire", en: "Tenant portal" },
 ];
 
 const neighborhoods = [
@@ -231,7 +232,7 @@ export default function Footer() {
           >
             © 2024 DAKAR RENTALS — TOUS DROITS RÉSERVÉS
           </p>
-          <div className="flex gap-6">
+          <div className="flex gap-6 flex-wrap items-center">
             {["Mentions légales", "Politique de confidentialité", "CGU"].map(
               (item) => (
                 <a
@@ -248,6 +249,17 @@ export default function Footer() {
                 </a>
               )
             )}
+            <a
+              href="/admin/login"
+              className="text-xs transition-opacity hover:opacity-60"
+              style={{
+                fontFamily: "var(--font-mono)",
+                color: "rgba(245, 241, 234, 0.2)",
+                letterSpacing: "0.05em",
+              }}
+            >
+              Administration
+            </a>
           </div>
         </div>
       </div>
