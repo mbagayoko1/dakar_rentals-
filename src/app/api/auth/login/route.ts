@@ -16,12 +16,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
+    if (!user.password) {
+      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
+    }
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) {
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
-    await setSession({ id: user.id, email: user.email, name: user.name, role: user.role });
+    await setSession({ id: user.id, email: user.email ?? "", name: user.name, role: user.role });
 
     return NextResponse.json({ ok: true, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch {

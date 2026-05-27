@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Check, Loader2 } from "lucide-react";
 
-type User = { id: string; name: string; email: string; avatar: string | null; role: string };
+type User = { id: string; name: string; email: string | null; avatar: string | null; role: string };
 
 export default function ProfileForm({ user }: { user: User }) {
   const router = useRouter();
   const [name, setName] = useState(user.name);
-  const [email, setEmail] = useState(user.email);
+  const [email, setEmail] = useState(user.email ?? "");
   const [avatar, setAvatar] = useState(user.avatar ?? "");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");

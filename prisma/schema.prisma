@@ -6,15 +6,34 @@ datasource db {
   provider = "sqlite"
 }
 
+// ── EXISTING MODELS (extended) ────────────────────────────────────────────────
+
 model User {
-  id        String   @id @default(cuid())
-  email     String   @unique
-  name      String
-  password  String
-  role      String   @default("admin")
-  avatar    String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id            String   @id @default(cuid())
+  email         String?  @unique
+  phone         String?  @unique
+  name          String
+  password      String?
+  // role: 'super_admin' | 'admin' | 'agent' | 'tenant'
+  role          String   @default("admin")
+  avatar        String?
+  idType        String?  // 'cni' | 'passport' | 'resident_permit'
+  idNumber      String?
+  nationality   String?
+  preferredLang String   @default("fr")
+  wavePhone     String?
+  omPhone       String?
+  isActive      Boolean  @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  leases              Lease[]            @relation("TenantLeases")
+  managedLeases       Lease[]            @relation("ManagerLeases")
+  notifications       Notification[]
+  maintenanceReported MaintenanceRequest[] @relation("ReportedBy")
+  maintenanceAssigned MaintenanceRequest[] @relation("AssignedTo")
+  paymentsInitiated   Payment[]
 }
 
 model Property {
@@ -42,6 +61,8 @@ model Property {
   reference     String   @unique
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+
+  units         Unit[]
 }
 
 model PageContent {
@@ -62,4 +83,184 @@ model Testimonial {
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ── NEW MODELS ─────────────────────────────────────────────────────────────────
+
+/// Individual rentable unit within a Property (apartment, villa, studio)
+model Unit {
+  id               String   @id @default(cuid())
+  propertyId       String
+  property         Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  unitRef          String   // 'Apt 3B', 'Villa Jaune'
+  floor            Int?
+  bedrooms         Int      @default(1)
+  bathrooms        Int      @default(1)
+  surfaceSqm       Float?
+  furnished        Boolean  @default(false)
+  hasParking       Boolean  @default(false)
+  hasPool          Boolean  @default(false)
+  // status: 'vacant' | 'reserved' | 'occupied' | 'maintenance' | 'dispute'
+  status           String   @default("vacant")
+  baseRentXof      Int
+  cautionMonths    Int      @default(2)
+  agencyFeeXof     Int      @default(0)
+  syndicXof        Int      @default(0)
+  shortTermRateXof Int?
+  images           String?  // JSON array
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  leases           Lease[]
+  maintenance      MaintenanceRequest[]
+  icalEvents       IcalSyncEvent[]
+
+  @@unique([propertyId, unitRef])
+}
+
+/// Core booking/lease record — financial snapshot locked at signing
+model Lease {
+  id                 String    @id @default(cuid())
+  unitId             String
+  unit               Unit      @relation(fields: [unitId], references: [id])
+  tenantId           String
+  tenant             User      @relation("TenantLeases", fields: [tenantId], references: [id])
+  managerId          String?
+  manager            User?     @relation("ManagerLeases", fields: [managerId], references: [id])
+  // leaseType: 'short_term' | 'long_term'
+  leaseType          String    @default("long_term")
+  // status: draft|deposit_pending|deposit_paid|confirmed|checked_in|checked_out|cancelled|disputed
+  status             String    @default("draft")
+  startDate          DateTime
+  endDate            DateTime?
+  checkInAt          DateTime?
+  checkOutAt         DateTime?
+  depositHoldUntil   DateTime?
+  // Financial snapshot (locked at signing)
+  rentXof            Int
+  cautionXof         Int
+  agencyFeeXof       Int       @default(0)
+  syndicXof          Int       @default(0)
+  billingDay         Int       @default(1)
+  nextDueDate        DateTime?
+  icalUid            String?   @unique
+  externalBookingRef String?
+  signedLeaseUrl     String?
+  notes              String?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  payments           Payment[]
+  notifications      Notification[]
+}
+
+/// Immutable payment ledger — never updated, only appended
+model Payment {
+  id              String    @id @default(cuid())
+  leaseId         String
+  lease           Lease     @relation(fields: [leaseId], references: [id])
+  initiatedById   String?
+  initiatedBy     User?     @relation(fields: [initiatedById], references: [id])
+  // paymentType: 'caution' | 'rent' | 'agency_fee' | 'syndic' | 'refund'
+  paymentType     String
+  billingPeriod   String?   // "2024-09-01" — first day of billed month
+  amountXof       Int
+  gatewayFeeXof   Int       @default(0)
+  // feeAbsorbedBy: 'tenant' | 'landlord'
+  feeAbsorbedBy   String    @default("tenant")
+  displayCurrency String    @default("XOF")
+  fxRateToEur     Float?
+  fxRateToUsd     Float?
+  // provider: 'wave' | 'orange_money' | 'visa_mastercard' | 'bank_transfer' | 'cash'
+  provider        String
+  providerTxId    String?   @unique
+  providerRef     String?
+  providerPayload String?   // raw JSON webhook payload
+  // status: initiated|pending_provider|confirmed|failed|refunded|expired
+  status          String    @default("initiated")
+  initiatedAt     DateTime  @default(now())
+  confirmedAt     DateTime?
+  failedAt        DateTime?
+  failureReason   String?
+  invoiceNumber   String?   @unique
+  invoiceUrl      String?
+  createdAt       DateTime  @default(now())
+}
+
+/// Idempotency guard — prevents double-processing of provider retries
+model PaymentIdempotency {
+  key        String   @id   // 'wave:{checkout_id}' | 'om:{tx_ref}'
+  paymentId  String
+  createdAt  DateTime @default(now())
+}
+
+/// Notification log — one row per channel per trigger per recipient
+model Notification {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id])
+  leaseId        String?
+  lease          Lease?    @relation(fields: [leaseId], references: [id])
+  // trigger: rent_due_5d | rent_due_today | rent_overdue_5d | overdue_10d | overdue_15d | etc.
+  trigger        String
+  // channel: 'whatsapp' | 'sms' | 'email' | 'push'
+  channel        String
+  recipient      String    // phone or email at send time
+  templateId     String?
+  renderedBody   String?
+  providerMsgId  String?
+  sentAt         DateTime?
+  deliveredAt    DateTime?
+  failedAt       DateTime?
+  errorDetail    String?
+  createdAt      DateTime  @default(now())
+}
+
+/// Maintenance / repair requests raised by tenants
+model MaintenanceRequest {
+  id            String    @id @default(cuid())
+  unitId        String
+  unit          Unit      @relation(fields: [unitId], references: [id])
+  reportedById  String
+  reportedBy    User      @relation("ReportedBy", fields: [reportedById], references: [id])
+  assignedToId  String?
+  assignedTo    User?     @relation("AssignedTo", fields: [assignedToId], references: [id])
+  // category: plumbing | electrical | ac | security | structural | other
+  category      String?
+  // priority: low | normal | urgent
+  priority      String    @default("normal")
+  description   String
+  images        String?   // JSON array
+  // status: open | in_progress | resolved | closed
+  status        String    @default("open")
+  resolvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+/// External iCal events imported from Airbnb / Booking.com
+model IcalSyncEvent {
+  id          String   @id @default(cuid())
+  unitId      String
+  unit        Unit     @relation(fields: [unitId], references: [id])
+  // source: 'airbnb' | 'booking_com' | 'manual'
+  source      String
+  externalUid String
+  startDate   DateTime
+  endDate     DateTime
+  summary     String?
+  rawEvent    String?
+  syncedAt    DateTime @default(now())
+
+  @@unique([unitId, externalUid])
+}
+
+/// Exchange rate cache — refreshed every 6 hours
+model FxRate {
+  id        String   @id @default(cuid())
+  base      String   @default("XOF")
+  target    String
+  rate      Float
+  source    String   @default("ecb")
+  fetchedAt DateTime @default(now())
 }

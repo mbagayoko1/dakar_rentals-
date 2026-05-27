@@ -33,6 +33,7 @@ export async function PUT(req: NextRequest) {
       }
       const user = await prisma.user.findUnique({ where: { id: session.id } });
       if (!user) return NextResponse.json({ error: "Not found" }, { status: 404 });
+      if (!user.password) return NextResponse.json({ error: "No password set" }, { status: 400 });
       const valid = await bcrypt.compare(body.currentPassword, user.password);
       if (!valid) return NextResponse.json({ error: "Current password incorrect" }, { status: 400 });
       updateData.password = await bcrypt.hash(body.newPassword, 12);
@@ -44,7 +45,7 @@ export async function PUT(req: NextRequest) {
       select: { id: true, email: true, name: true, role: true, avatar: true },
     });
 
-    await setSession({ id: updated.id, email: updated.email, name: updated.name, role: updated.role });
+    await setSession({ id: updated.id, email: updated.email ?? "", name: updated.name, role: updated.role });
 
     return NextResponse.json(updated);
   } catch (e: unknown) {

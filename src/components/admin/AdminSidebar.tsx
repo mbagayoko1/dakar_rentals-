@@ -6,21 +6,27 @@ import { useState } from "react";
 import {
   LayoutDashboard, Building2, FileText, Users, LogOut,
   ExternalLink, Layout, ChevronDown, Home, MapPin, Info, Phone,
+  Layers, Key, CreditCard, Wrench, BarChart2, BellRing,
 } from "lucide-react";
 import type { AdminPayload } from "@/lib/auth";
 
 const pages = [
-  { href: "/admin/pages/proprietes", label: "Propriétés", icon: Home },
-  { href: "/admin/pages/quartiers",  label: "Quartiers",  icon: MapPin },
-  { href: "/admin/pages/about",      label: "À propos",   icon: Info },
-  { href: "/admin/pages/contact",    label: "Contact",    icon: Phone },
+  { href: "/admin/pages/proprietes", label: "Propriétés", icon: Home   },
+  { href: "/admin/pages/quartiers",  label: "Quartiers",  icon: MapPin  },
+  { href: "/admin/pages/about",      label: "À propos",   icon: Info    },
+  { href: "/admin/pages/contact",    label: "Contact",    icon: Phone   },
 ];
 
 const nav = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { href: "/admin/properties", label: "Properties", icon: Building2 },
-  { href: "/admin/content", label: "Home Content", icon: FileText },
-  { href: "/admin/profile", label: "Profile", icon: Users },
+  { href: "/admin",           label: "Dashboard",   icon: LayoutDashboard, exact: true },
+  { href: "/admin/units",     label: "Unités",      icon: Layers           },
+  { href: "/admin/tenants",   label: "Locataires",  icon: Users            },
+  { href: "/admin/leases",    label: "Baux",        icon: Key              },
+  { href: "/admin/payments",  label: "Paiements",   icon: CreditCard       },
+  { href: "/admin/maintenance", label: "Maintenance", icon: Wrench         },
+  { href: "/admin/properties",label: "Annonces",    icon: Building2        },
+  { href: "/admin/content",   label: "Home Content",icon: FileText         },
+  { href: "/admin/profile",   label: "Profil",      icon: BarChart2        },
 ];
 
 export default function AdminSidebar({ user }: { user: AdminPayload }) {
@@ -43,10 +49,10 @@ export default function AdminSidebar({ user }: { user: AdminPayload }) {
           </span>
           <ExternalLink className="w-3 h-3 text-white/30 group-hover:text-white/60 transition-colors" />
         </Link>
-        <p className="text-white/40 text-xs mt-1">Content Management</p>
+        <p className="text-white/40 text-xs mt-1">Property Management</p>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+      <nav className="flex-1 p-4 space-y-0.5 overflow-y-auto">
         {nav.map((item) => {
           const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
           const Icon = item.icon;
@@ -102,6 +108,20 @@ export default function AdminSidebar({ user }: { user: AdminPayload }) {
             })}
           </div>
         )}
+
+        {/* Cron trigger (dev helper) */}
+        <div className="pt-2 border-t border-white/10 mt-2">
+          <button
+            onClick={async () => {
+              await fetch("/api/cron/rent-due", { method: "POST", headers: { "x-cron-secret": "" } });
+              alert("Cron rent-due exécuté");
+            }}
+            className="w-full flex items-center gap-3 px-4 py-2 rounded-lg text-xs text-white/30 hover:text-white/60 hover:bg-white/5 transition-colors"
+          >
+            <BellRing className="w-3.5 h-3.5 flex-shrink-0" />
+            Déclencher alertes loyer
+          </button>
+        </div>
       </nav>
 
       <div className="p-4 border-t border-white/10">
@@ -114,7 +134,7 @@ export default function AdminSidebar({ user }: { user: AdminPayload }) {
           className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm text-red-400 hover:bg-red-400/10 transition-colors"
         >
           <LogOut className="w-4 h-4" />
-          Sign out
+          Déconnexion
         </button>
       </div>
     </aside>
